@@ -1,6 +1,6 @@
 1. innerStack interface implemented by obcBatch.
 
-
+```
 type innerStack interface {
 	broadcast(msgPayload []byte)
 	unicast(msgPayload []byte, receiverID uint64) (err error)
@@ -17,5 +17,6 @@ type innerStack interface {
 
 	consensus.StatePersistor
 }
+```
 
 2. 
