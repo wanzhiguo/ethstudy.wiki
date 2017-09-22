@@ -19,4 +19,6 @@ type innerStack interface {
 }
 ```
 
+pbftCore 中包含一个成员类型为innerStack的consumer，即为obcBatch对象，该consumer为pbftCore提供网络通信和签名验证功能。
+
 2. 
