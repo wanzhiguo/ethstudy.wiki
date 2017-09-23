@@ -1,12 +1,12 @@
 ## 1. 全部过程如下：
-＋ 系统启动时运行serve(),调用NewPeerWithEngine启动Validator Peer，具备validate功能的peer；
++ 系统启动时运行serve(),调用NewPeerWithEngine启动Validator Peer，具备validate功能的peer；
 
-＋ 然后调用chatWithSomePeers,chatWithSomePeers调用chatWithPeer，其又调用handleChat，与该peer进行连接，并产生ConsensusHandler，
++ 然后调用chatWithSomePeers,chatWithSomePeers调用chatWithPeer，其又调用handleChat，与该peer进行连接，并产生ConsensusHandler，
 
-##ConsensusHandler处理与peer的连接stream中的消息，即调用HandleMessage（）。此函数判断消息的类型是否属于CONSENSUS类型，将之发送到consenterChan，该channel可由consenter读取并处理；非CONSENSUS类型的消息有MessageHandler处理。
++ ConsensusHandler处理与peer的连接stream中的消息，即调用HandleMessage（）。此函数判断消息的类型是否属于CONSENSUS类型，将之发送到consenterChan，该channel可由consenter读取并处理；非CONSENSUS类型的消息有MessageHandler处理。
 
-代码分析如下：
-2. 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
+## 代码分析如下：
++ 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
 ```
 // NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
 func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
@@ -22,7 +22,7 @@ func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactor
 ```
 其中包括engine的产生和handlerFactory函数的赋值。其中调用了GetHandlerFactory的到handlerFactory。
 
-3. 接下来我们看Impl结构体，其即为区块链系统节点结构体，或者是验证节点VP，或者是普通的Peer(定义在core/peer/peer.go)
++ 接下来我们看Impl结构体，其即为区块链系统节点结构体，或者是验证节点VP，或者是普通的Peer(定义在core/peer/peer.go)
 ```
 // Impl implementation of the Peer service
 type Impl struct {
@@ -83,7 +83,7 @@ type ConsensusHandler struct {
 
 由上面的分析课可看出，handlerFactory即为NewConsensusHandler，接下来看它什么时候被调用：
 
-4. NewConsensusHandler在Impl.handleChat中被调用：
++ NewConsensusHandler在Impl.handleChat中被调用：
 ```
 // Chat implementation of the the Chat bidi streaming RPC function
 func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStream bool) error {
@@ -118,7 +118,7 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 
 以上过程的实际效果是，节点在handleChat过程内，通过handlerFactory产生一个ConsensusHandler，ConsensusHandler内产生一个PeerHandler。然后通过stream读取消息。
 
-5. handleChat被两个函数调用，分别是chatwithpeers和chat：
++ handleChat被两个函数调用，分别是chatwithpeers和chat：
 ```
 func (p *Impl) chatWithPeer(address string) error {
 	conn, err := NewPeerClientConnectionWithAddress(address)
@@ -142,7 +142,7 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 chatWithPeers即与发现的Peers建立连接，等待接受到来的消息。这个机制与ethereum不同，ethereum由ProtocolManager处理，其维护一个newPeerCh，当由新的peer发现的时候，从newPeerCh中读取该peer的信息，进行连接。ProtocolManager维护一个Peers对象，包涵所有的peer，如果想要发送消息即可对之进行发送。对于每一个peer，ProtocolManager有一个handle(p)处理与该peer的通信。
 
 
-6. NewPeerWithEngine为Validator，NewPeerWithHandler为非Validator,在peer/node/node.go文件中的serve()函数中：
++ NewPeerWithEngine为Validator，NewPeerWithHandler为非Validator,在peer/node/node.go文件中的serve()函数中：
 ```
 	// Create the peerServer
 	if peer.ValidatorEnabled() {
@@ -161,10 +161,10 @@ chatWithPeers即与发现的Peers建立连接，等待接受到来的消息。�
 	}
 ```
 
-7. MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
++ MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
 
 
-8. innerStack interface implemented by obcBatch.
+## innerStack interface implemented by obcBatch.
 
 ```
 type innerStack interface {
