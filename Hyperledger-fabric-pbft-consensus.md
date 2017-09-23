@@ -67,7 +67,7 @@ func NewConsensusHandler(coord peer.MessageHandlerCoordinator,
 	return handler, nil
 }
 ```
-从NewConsensusHandler可看出，其实现产生一个PeerHandler，具备P2P通信处理的功能；包涵一个MessageHandlerCoordinator，实际为节点自己，即Impl的实例peer。
+从NewConsensusHandler可看出，其实现产生一个PeerHandler，具备P2P通信处理的功能；包涵一个MessageHandlerCoordinator，实际为节点自己，即Impl的实例peer。注意handler的consenterChan添加到consensusFan中，即其消息发送到engine的consensusFan，engine会对消息进行处理。
 
 ConsensusHandler的结构体如下：
 ```
@@ -110,13 +110,13 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 	}
 }
 ```
-上面的代码显示handlerChat调用了handlerFactory，开始处理收到的消息，这里handlerFactory返回一个ConsensusHandler类型的handler，其成员变量coord即为peer；stream开始接收消息，并让handler进行处理。
+上面的代码显示handlerChat调用了handlerFactory，开始处理收到的消息，这里handlerFactory返回一个ConsensusHandler类型的handler，其成员变量coord即为peer；stream开始接收消息，并让handler调用HandleMessage进行处理。
 从以上代码可以看到
 1） NewConsensusHandler中的coord实际上就是Impl的实例，即peer。
 2） stream为的消息由handler进行处理。
 3） 对于每一个peer，都会产生一个handler处理其传输过来的消息
 
-以上过程的实际效果是，节点在handleChat过程内，通过handlerFactory产生一个ConsensusHandler，ConsensusHandler内产生一个PeerHandler。然后通过stream读取消息。
+以上过程的实际效果是，节点在handleChat过程内，通过handlerFactory产生一个ConsensusHandler，ConsensusHandler内产生一个PeerHandler。然后通过stream读取消息，消息将有HandleMessage进行处理。
 
 + 4) handleChat被两个函数调用，分别是chatwithpeers和chat：
 ```
@@ -162,6 +162,9 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 
 + 6) MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
 
+
+## 后续工作
+1. 当消息发送到通过
 
 ## innerStack interface implemented by obcBatch.
 
