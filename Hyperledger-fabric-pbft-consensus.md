@@ -53,7 +53,8 @@ func NewConsensusHandler(coord peer.MessageHandlerCoordinator,
 	return handler, nil
 }
 ```
-从NewConsensusHandler可看出，其实现包涵一个PeerHandler，具备P2P通信的功能；包涵一个MessageHandlerCoordinator.
+从NewConsensusHandler可看出，其实现产生一个PeerHandler，具备P2P通信处理的功能；包涵一个MessageHandlerCoordinator，实际为节点自己，即Impl的实例peer。
+
 ConsensusHandler如下：
 ```
 // ConsensusHandler handles consensus messages.
@@ -98,6 +99,31 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 从以上代码可以看到
 1） NewConsensusHandler中的coord实际上就是Impl的实例，即peer。
 2） stream为的消息由handler进行处理。
+
+以上过程的实际效果是，节点在handleChat过程内，通过handlerFactory产生一个ConsensusHandler，ConsensusHandler内产生一个PeerHandler。然后通过stream读取消息。
+
+2. handleChat调用过程
+handleChat被两个函数调用，分别是chatwithpeers和chat：
+```
+func (p *Impl) chatWithPeer(address string) error {
+	conn, err := NewPeerClientConnectionWithAddress(address)
+	if err != nil {
+		peerLogger.Errorf("Error creating connection to peer address %s: %s", address, err)
+		return err
+	}
+	serverClient := pb.NewPeerClient(conn)
+	ctx := context.Background()
+	stream, err := serverClient.Chat(ctx)
+...
+	err = p.handleChat(ctx, stream, true)
+	stream.CloseSend()
+...
+	return nil
+}
+```
+以上可看出chatWithPeer是与peer建立连接，stream即为网络连接数据流。chatWithPeer由chatWithSomePeers调用，它又是由NewPeerWithEngine调用。
+
+chatWithPeers即与发现的Peers建立连接，等待接受到来的消息。这个机制与ethereum不同，ethereum由ProtocolManager处理，其维护一个newPeerCh，当由新的peer发现的时候，从newPeerCh中读取该peer的信息，进行连接。ProtocolManager维护一个Peers对象，包涵所有的peer，如果想要发送消息即可对之进行发送。对于每一个peer，ProtocolManager有一个handle(p)处理与该peer的通信。
 
 
 1. innerStack interface implemented by obcBatch.
