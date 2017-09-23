@@ -218,6 +218,28 @@ func GetEngine(coord peer.MessageHandlerCoordinator) (peer.Engine, error) {
 	return engine, err
 }
 ```
+RecvMsg实际上由obcBatch中的externalEventReceiver执行，然后发送给其成员Manager(一个事件管理器)的events channel。
+该Manager的接收者被设置成obcBatch自己，Manager启动后会开始事件循环，陆续发送channel中的事件给obcBatch，让obcBatch调用ProcessEvent处理事件(consensus/util/events.go)。
+```
+func newObcBatch(id uint64, config *viper.Viper, stack consensus.Stack) *obcBatch {
+	var err error
+
+	op := &obcBatch{
+		obcGeneric: obcGeneric{stack: stack},
+	}
+
+	op.persistForward.persistor = stack
+
+	logger.Debugf("Replica %d obtaining startup information", id)
+
+	op.manager = events.NewManagerImpl() // TODO, this is hacky, eventually rip it out
+	op.manager.SetReceiver(op)
+	etf := events.NewTimerFactoryImpl(op.manager)
+	op.pbft = newPbftCore(id, config, op, etf)
+	op.manager.Start()
+...
+```
+
 
 ## innerStack interface implemented by obcBatch.
 
