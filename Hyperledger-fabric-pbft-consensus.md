@@ -13,17 +13,27 @@ type Impl struct {
 	discPersist    bool
 }
 ```
-其中handlerFactory为函数，返回ConsensusHandler，而ConsensusHandler如下：
+其中handlerFactory为函数，由GetHandlerFactory()赋值，
+
 ```
-// ConsensusHandler handles consensus messages.
-// It also implements the Stack.
-type ConsensusHandler struct {
-	peer.MessageHandler
-	consenterChan chan *util.Message
-	coordinator   peer.MessageHandlerCoordinator
+// NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
+func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
+	peer = new(Impl)
+	peerNodes := peer.initDiscovery()
+...
+	peer.handlerFactory = peer.engine.GetHandlerFactory()
+	peer.chatWithSomePeers(peerNodes)
+...
 }
 ```
-其继承了MessageHandler,并且包含一个channel和一个coordinator.
+由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler
+```
+// GetHandlerFactory returns new NewConsensusHandler
+func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
+	return NewConsensusHandler
+}
+```
+接下来分析NewConsensusHandler:
 ```
 / NewConsensusHandler constructs a new MessageHandler for the plugin.
 // Is instance of peer.HandlerFactory
@@ -44,36 +54,26 @@ func NewConsensusHandler(coord peer.MessageHandlerCoordinator,
 }
 ```
 从NewConsensusHandler可看出，其实现包涵一个PeerHandler，具备P2P通信的功能；包涵一个MessageHandlerCoordinator.
-由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler。因此我们转向分析GetHandlerFactory。
+ConsensusHandler如下：
 ```
-// GetHandlerFactory returns new NewConsensusHandler
-func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
-	return NewConsensusHandler
+// ConsensusHandler handles consensus messages.
+// It also implements the Stack.
+type ConsensusHandler struct {
+	peer.MessageHandler
+	consenterChan chan *util.Message
+	coordinator   peer.MessageHandlerCoordinator
 }
 ```
-GetHandlerFactory实际上为Impl的handlerFactory赋值，因此handlerFactory即为NewConsensusHandler。
-```
-// NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
-func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
-	peer = new(Impl)
-	peerNodes := peer.initDiscovery()
-...
-	peer.handlerFactory = peer.engine.GetHandlerFactory()
-	peer.chatWithSomePeers(peerNodes)
-...
-}
-```
+其继承了MessageHandler,并且包含一个channel和一个coordinator.
 
+由上面的分析课可看出，handlerFactory即为NewConsensusHandler，接下来看它什么时候被调用：
 在Impl.handleChat中被调用：
 ```
 // Chat implementation of the the Chat bidi streaming RPC function
 func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStream bool) error {
 	deadline, ok := ctx.Deadline()
 	peerLogger.Debugf("Current context deadline = %s, ok = %v", deadline, ok)
-	handler, err := p.**handlerFactory**(p, stream, initiatedStream)
-	if err != nil {
-		return fmt.Errorf("Error creating handler during handleChat initiation: %s", err)
-	}
+	handler, err := p.handlerFactory(p, stream, initiatedStream)
 	defer handler.Stop()
 	for {
 		in, err := stream.Recv()
@@ -94,6 +94,7 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 	}
 }
 ```
+上面的代码显示handlerChat调用了handlerFactory，看是处理收到的消息。
 
 
 1. innerStack interface implemented by obcBatch.
