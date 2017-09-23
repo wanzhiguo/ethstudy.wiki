@@ -6,7 +6,7 @@
 + ConsensusHandler处理与peer的连接stream中的消息，即调用HandleMessage（）。此函数判断消息的类型是否属于CONSENSUS类型，将之发送到consenterChan，该channel可由consenter读取并处理；非CONSENSUS类型的消息有MessageHandler处理。
 
 ## 代码分析如下：
-#### 1. 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
+### 1. 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
 ```
 // NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
 func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
