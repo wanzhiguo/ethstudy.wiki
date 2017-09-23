@@ -1,4 +1,4 @@
-## 1. 全部过程如下：
+## Summary：
 + 系统启动时运行serve(),调用NewPeerWithEngine启动Validator Peer，具备validate功能的peer；
 
 + 然后调用chatWithSomePeers,chatWithSomePeers调用chatWithPeer，其又调用handleChat，与该peer进行连接，并产生ConsensusHandler，
@@ -6,7 +6,7 @@
 + ConsensusHandler处理与peer的连接stream中的消息，即调用HandleMessage（）。此函数判断消息的类型是否属于CONSENSUS类型，将之发送到consenterChan，该channel可由consenter读取并处理；非CONSENSUS类型的消息有MessageHandler处理。
 
 ## 代码分析如下：
-+ 1. 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
+#### 1. 首先我们对Engine的产生过程进行分析，在core/peer/peer.go中：
 ```
 // NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
 func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
@@ -163,8 +163,59 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 + 6) MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
 
 
-## 后续工作
-1. 当消息发送到通过
+## 3. ConsensusHandler处理消息的函数为
+```
+// HandleMessage handles the incoming Fabric messages for the Peer
+func (handler *ConsensusHandler) HandleMessage(msg *pb.Message) error {
+	if msg.Type == pb.Message_CONSENSUS {
+		senderPE, _ := handler.To()
+		select {
+		case handler.consenterChan <- &util.Message{
+			Msg:    msg,
+			Sender: senderPE.ID,
+		}:
+			return nil
+		default:
+			err := fmt.Errorf("Message channel for %v full, rejecting", senderPE.ID)
+			logger.Errorf("Failed to queue consensus message because: %v", err)
+			return err
+		}
+	}
+
+	if logger.IsEnabledFor(logging.DEBUG) {
+		logger.Debugf("Did not handle message of type %s, passing on to next MessageHandler", msg.Type)
+	}
+	return handler.MessageHandler.HandleMessage(msg)
+}
+
+```
+实际上它将消息发送给了consenterChan，而在NewConsensusHandler函数中，该Channel是添加到了ConsensusFan.ins,因此需关注consensusFan.out是被谁读取处理。
+
+## 4. 从GetEngine可看出，consenter调用了recvMsg处理consensusFan.out中的消息。
+```
+// GetEngine returns initialized peer.Engine
+func GetEngine(coord peer.MessageHandlerCoordinator) (peer.Engine, error) {
+	var err error
+	engineOnce.Do(func() {
+		engine = new(EngineImpl)
+		engine.helper = NewHelper(coord)
+		engine.consenter = controller.NewConsenter(engine.helper)
+		engine.helper.setConsenter(engine.consenter)
+		engine.peerEndpoint, err = coord.GetPeerEndpoint()
+		engine.consensusFan = util.NewMessageFan()
+
+		go func() {
+			logger.Debug("Starting up message thread for consenter")
+
+			// The channel never closes, so this should never break
+			for msg := range engine.consensusFan.GetOutChannel() {
+				engine.consenter.RecvMsg(msg.Msg, msg.Sender)
+			}
+		}()
+	})
+	return engine, err
+}
+```
 
 ## innerStack interface implemented by obcBatch.
 
