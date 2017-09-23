@@ -1,7 +1,7 @@
-1. 全部过程如下：
-##系统启动时运行serve(),调用NewPeerWithEngine启动Validator Peer，具备validate功能的peer；
+## 1. 全部过程如下：
+＋ 系统启动时运行serve(),调用NewPeerWithEngine启动Validator Peer，具备validate功能的peer；
 
-##然后调用chatWithSomePeers,chatWithSomePeers调用chatWithPeer，其又调用handleChat，与该peer进行连接，并产生ConsensusHandler，
+＋ 然后调用chatWithSomePeers,chatWithSomePeers调用chatWithPeer，其又调用handleChat，与该peer进行连接，并产生ConsensusHandler，
 
 ##ConsensusHandler处理与peer的连接stream中的消息，即调用HandleMessage（）。此函数判断消息的类型是否属于CONSENSUS类型，将之发送到consenterChan，该channel可由consenter读取并处理；非CONSENSUS类型的消息有MessageHandler处理。
 
