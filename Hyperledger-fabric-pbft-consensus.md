@@ -1,4 +1,4 @@
-1. 区块链系统节点结构体为Impl
+1. 区块链系统节点结构体为Impl(定义在core/peer/peer.go)
 ```
 // Impl implementation of the Peer service
 type Impl struct {
@@ -26,14 +26,14 @@ func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactor
 ...
 }
 ```
-由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler
+由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler (在consensus/helper/engine.go中)
 ```
 // GetHandlerFactory returns new NewConsensusHandler
 func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
 	return NewConsensusHandler
 }
 ```
-接下来分析NewConsensusHandler:
+接下来分析NewConsensusHandler（consensus/helper/handler.go）:
 ```
 / NewConsensusHandler constructs a new MessageHandler for the plugin.
 // Is instance of peer.HandlerFactory
