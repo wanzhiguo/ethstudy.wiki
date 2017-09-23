@@ -22,7 +22,7 @@ func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactor
 ```
 其中包括engine的产生和handlerFactory函数的赋值。其中调用了GetHandlerFactory的到handlerFactory。
 
-+ 2) 接下来我们看Impl结构体，其即为区块链系统节点结构体，或者是验证节点VP，或者是普通的Peer(定义在core/peer/peer.go)
+### 2. 接下来我们看Impl结构体，其即为区块链系统节点结构体，或者是验证节点VP，或者是普通的Peer(定义在core/peer/peer.go)
 ```
 // Impl implementation of the Peer service
 type Impl struct {
@@ -39,7 +39,7 @@ type Impl struct {
 ```
 其中handlerFactory为函数，由GetHandlerFactory()赋值，我们看GetHandlerFactory如何得到调用函数
 
-由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler (在consensus/helper/engine.go中)
+### 3. 由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler (在consensus/helper/engine.go中)
 ```
 // GetHandlerFactory returns new NewConsensusHandler
 func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
@@ -47,7 +47,7 @@ func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
 }
 ```
 
-接下来分析NewConsensusHandler（consensus/helper/handler.go）:
+### 4.接下来分析NewConsensusHandler（consensus/helper/handler.go）:
 ```
 / NewConsensusHandler constructs a new MessageHandler for the plugin.
 // Is instance of peer.HandlerFactory
@@ -83,7 +83,7 @@ type ConsensusHandler struct {
 
 由上面的分析课可看出，handlerFactory即为NewConsensusHandler，接下来看它什么时候被调用：
 
-+ 3) NewConsensusHandler在Impl.handleChat中被调用：
+### 5. NewConsensusHandler在Impl.handleChat中被调用：
 ```
 // Chat implementation of the the Chat bidi streaming RPC function
 func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStream bool) error {
@@ -118,7 +118,7 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 
 以上过程的实际效果是，节点在handleChat过程内，通过handlerFactory产生一个ConsensusHandler，ConsensusHandler内产生一个PeerHandler。然后通过stream读取消息，消息将有HandleMessage进行处理。
 
-+ 4) handleChat被两个函数调用，分别是chatwithpeers和chat：
+### 6. handleChat被两个函数调用，分别是chatwithpeers和chat：
 ```
 func (p *Impl) chatWithPeer(address string) error {
 	conn, err := NewPeerClientConnectionWithAddress(address)
@@ -141,7 +141,7 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 
 
 
-+ 5) NewPeerWithEngine为Validator，NewPeerWithHandler为非Validator,在peer/node/node.go文件中的serve()函数中：
+### 7. NewPeerWithEngine为Validator，NewPeerWithHandler为非Validator,在peer/node/node.go文件中的serve()函数中：
 ```
 	// Create the peerServer
 	if peer.ValidatorEnabled() {
@@ -160,10 +160,11 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 	}
 ```
 
-+ 6) MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
+### 8. MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
 
 
-## 3. ConsensusHandler处理消息的函数为
+## ConsensusHandler将消息传递给ConsensusEngine
+### 1. ConsensusHandler处理消息的函数为
 ```
 // HandleMessage handles the incoming Fabric messages for the Peer
 func (handler *ConsensusHandler) HandleMessage(msg *pb.Message) error {
@@ -191,7 +192,7 @@ func (handler *ConsensusHandler) HandleMessage(msg *pb.Message) error {
 ```
 实际上它将消息发送给了consenterChan，而在NewConsensusHandler函数中，该Channel是添加到了ConsensusFan.ins,因此需关注consensusFan.out是被谁读取处理。
 
-## 4. 从GetEngine可看出，consenter调用了recvMsg处理consensusFan.out中的消息。
+### 2. 从GetEngine可看出，consenter调用了recvMsg处理consensusFan.out中的消息。
 ```
 // GetEngine returns initialized peer.Engine
 func GetEngine(coord peer.MessageHandlerCoordinator) (peer.Engine, error) {
