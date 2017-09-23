@@ -94,7 +94,10 @@ func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStrea
 	}
 }
 ```
-上面的代码显示handlerChat调用了handlerFactory，看是处理收到的消息。
+上面的代码显示handlerChat调用了handlerFactory，开始处理收到的消息，这里handlerFactory返回一个ConsensusHandler类型的handler，其成员变量coord即为peer；stream开始接收消息，并让handler进行处理。
+从以上代码可以看到
+1） NewConsensusHandler中的coord实际上就是Impl的实例，即peer。
+2） stream为的消息由handler进行处理。
 
 
 1. innerStack interface implemented by obcBatch.
