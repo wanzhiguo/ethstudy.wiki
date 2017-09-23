@@ -193,7 +193,7 @@ func (handler *ConsensusHandler) HandleMessage(msg *pb.Message) error {
 MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种非Consensus消息提供处理过程。
 
 
-### 2. 从GetEngine可看出，consenter调用了recvMsg处理consensusFan.out中的消息。
+### 2. 从GetEngine可看出，consenter调用了RecvMsg处理consensusFan.out中的消息，GetEngine实际上极为engFactory().
 ```
 // GetEngine returns initialized peer.Engine
 func GetEngine(coord peer.MessageHandlerCoordinator) (peer.Engine, error) {
