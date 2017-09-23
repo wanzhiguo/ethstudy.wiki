@@ -160,8 +160,6 @@ Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer
 	}
 ```
 
-### 8. MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种消息提供处理过程。
-
 
 ## ConsensusHandler将消息传递给ConsensusEngine
 ### 1. ConsensusHandler处理消息的函数为
@@ -191,6 +189,9 @@ func (handler *ConsensusHandler) HandleMessage(msg *pb.Message) error {
 
 ```
 实际上它将消息发送给了consenterChan，而在NewConsensusHandler函数中，该Channel是添加到了ConsensusFan.ins,因此需关注consensusFan.out是被谁读取处理。
+
+MessageHandler即为ConsensusHandler的成员PeerHandler，其在core/peer/handler.go中定义，其功能为各种非Consensus消息提供处理过程。
+
 
 ### 2. 从GetEngine可看出，consenter调用了recvMsg处理consensusFan.out中的消息。
 ```
