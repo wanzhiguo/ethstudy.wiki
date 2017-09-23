@@ -240,8 +240,10 @@ func newObcBatch(id uint64, config *viper.Viper, stack consensus.Stack) *obcBatc
 ...
 ```
 
+obcBatch的ProcessEvent会进而调用pbftcore的ProcessEvent处理PBFT各种事件，obcBatch只处理与Batch相关的事件。
+此外，obcBatch还负责通信和签名机制，如下：
 
-## innerStack interface implemented by obcBatch.
+### 3. innerStack interface implemented by obcBatch.
 
 ```
 type innerStack interface {
