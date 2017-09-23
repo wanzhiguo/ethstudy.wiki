@@ -122,6 +122,7 @@ func (p *Impl) chatWithPeer(address string) error {
 }
 ```
 以上可看出chatWithPeer是与peer建立连接，stream即为网络连接数据流。chatWithPeer由chatWithSomePeers调用，它又是由NewPeerWithEngine调用。当新的peer被发现的时候，PeersDiscovered被调用，它也会调用chatWithSomePeers().
+Impl为每一个新发现的peer调用chatWithSomePeers,其会调用chatWithPeer，随机调用handleChat，其会调用handlerFactory产生一个ConsensusHandler，由此Consensushandler的HandleMessage()处理与peer链接的stream中的消息。
 
 chatWithPeers即与发现的Peers建立连接，等待接受到来的消息。这个机制与ethereum不同，ethereum由ProtocolManager处理，其维护一个newPeerCh，当由新的peer发现的时候，从newPeerCh中读取该peer的信息，进行连接。ProtocolManager维护一个Peers对象，包涵所有的peer，如果想要发送消息即可对之进行发送。对于每一个peer，ProtocolManager有一个handle(p)处理与该peer的通信。
 
