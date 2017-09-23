@@ -121,10 +121,29 @@ func (p *Impl) chatWithPeer(address string) error {
 	return nil
 }
 ```
-以上可看出chatWithPeer是与peer建立连接，stream即为网络连接数据流。chatWithPeer由chatWithSomePeers调用，它又是由NewPeerWithEngine调用。
+以上可看出chatWithPeer是与peer建立连接，stream即为网络连接数据流。chatWithPeer由chatWithSomePeers调用，它又是由NewPeerWithEngine调用。当新的peer被发现的时候，PeersDiscovered被调用，它也会调用chatWithSomePeers().
 
 chatWithPeers即与发现的Peers建立连接，等待接受到来的消息。这个机制与ethereum不同，ethereum由ProtocolManager处理，其维护一个newPeerCh，当由新的peer发现的时候，从newPeerCh中读取该peer的信息，进行连接。ProtocolManager维护一个Peers对象，包涵所有的peer，如果想要发送消息即可对之进行发送。对于每一个peer，ProtocolManager有一个handle(p)处理与该peer的通信。
 
+
+3. NewPeerWithEngine为Validator，NewPeerWithHandler为非Validator,在peer/node/node.go文件中的serve()函数中：
+```
+	// Create the peerServer
+	if peer.ValidatorEnabled() {
+		logger.Debug("Running as validating peer - making genesis block if needed")
+		makeGenesisError := genesis.MakeGenesis()
+		if makeGenesisError != nil {
+			return makeGenesisError
+		}
+		logger.Debugf("Running as validating peer - installing consensus %s",
+			viper.GetString("peer.validator.consensus"))
+
+		peerServer, err = peer.NewPeerWithEngine(secHelperFunc, helper.GetEngine)
+	} else {
+		logger.Debug("Running as non-validating peer")
+		peerServer, err = peer.NewPeerWithHandler(secHelperFunc, peer.NewPeerHandler)
+	}
+```
 
 1. innerStack interface implemented by obcBatch.
 
