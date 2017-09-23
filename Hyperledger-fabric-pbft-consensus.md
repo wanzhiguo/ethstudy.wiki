@@ -31,30 +31,40 @@ func NewConsensusHandler(coord peer.MessageHandlerCoordinator,
 	stream peer.ChatStream, initiatedStream bool) (peer.MessageHandler, error) {
 
 	peerHandler, err := peer.NewPeerHandler(coord, stream, initiatedStream)
-	if err != nil {
-		return nil, fmt.Errorf("Error creating PeerHandler: %s", err)
-	}
-
+...
 	handler := &ConsensusHandler{
 		MessageHandler: peerHandler,
 		coordinator:    coord,
 	}
-
-	consensusQueueSize := viper.GetInt("peer.validator.consensus.buffersize")
-
-	if consensusQueueSize <= 0 {
-		logger.Errorf("peer.validator.consensus.buffersize is set to %d, but this must be a positive integer, defaulting to %d", consensusQueueSize, DefaultConsensusQueueSize)
-		consensusQueueSize = DefaultConsensusQueueSize
-	}
-
+...
 	handler.consenterChan = make(chan *util.Message, consensusQueueSize)
 	getEngineImpl().consensusFan.AddFaninChannel(handler.consenterChan)
 
 	return handler, nil
 }
 ```
-从NewConsensusHandler可看出，其实现包涵一个PeerHandler，具备P2P通信的功能；包涵一个MessageHandlerCoordinator，
-由
+从NewConsensusHandler可看出，其实现包涵一个PeerHandler，具备P2P通信的功能；包涵一个MessageHandlerCoordinator.
+由EngineImpl代码可看出，GetHandlerFactory实际上就是调用NewConsensusHandler。因此我们转向分析GetHandlerFactory。
+```
+// GetHandlerFactory returns new NewConsensusHandler
+func (eng *EngineImpl) GetHandlerFactory() peer.HandlerFactory {
+	return NewConsensusHandler
+}
+```
+GetHandlerFactory实际上为Impl的handlerFactory赋值，因此handlerFactory即为NewConsensusHandler。
+```
+// NewPeerWithEngine returns a Peer which uses the supplied handler factory function for creating new handlers on new Chat service invocations.
+func NewPeerWithEngine(secHelperFunc func() crypto.Peer, engFactory EngineFactory) (peer *Impl, err error) {
+	peer = new(Impl)
+	peerNodes := peer.initDiscovery()
+...
+	peer.handlerFactory = peer.engine.GetHandlerFactory()
+	peer.chatWithSomePeers(peerNodes)
+...
+}
+```
+
+在Impl.handleChat中被调用：
 ```
 // Chat implementation of the the Chat bidi streaming RPC function
 func (p *Impl) handleChat(ctx context.Context, stream ChatStream, initiatedStream bool) error {
