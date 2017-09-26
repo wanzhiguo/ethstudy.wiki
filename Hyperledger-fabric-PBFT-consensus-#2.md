@@ -6,7 +6,7 @@ Fabric的主要配置文件为peer/core.yaml,该文件配置了VP节点的ID，c
 在PBFT算法中，每个节点有一个ValidatorID，该ID来自于core.yaml配置的ID，比如core.yaml中设置的ID为vp0，
 则PBFT中该节点的ID为0，以此类推。具体可见pbft.go文件中的下列函数：
 
-'''
+···
 // Returns the uint64 ID corresponding to a peer handle
 func getValidatorID(handle *pb.PeerID) (id uint64, err error) {
 	// as requested here: https://github.com/hyperledger/fabric/issues/462#issuecomment-170785410
@@ -23,5 +23,5 @@ func getValidatorID(handle *pb.PeerID) (id uint64, err error) {
 		(N being the maximum number of VPs in the network`)
 	return
 }
-'''
+···
 其中注明了“For MVP, set the VP's peer.id to vpX, where X is a unique integer between 0 and N-1”。
