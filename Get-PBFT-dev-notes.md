@@ -2,13 +2,13 @@
 1. clique.go and pbft.go are merged into one file pbft.go
 2. Struct PBFT is defined, containing a ProtocolManager
 3. Seal() in pbft.go is revised to work with pbft-core.go
-4. util/events are copied from fabric/util
+4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
 
 ## 26/09
 #### 9. Message format revision:
-1) Request in fabric_pbft contain a tx, while we use a block for negotiate consensus.
+1) Request in fabric_pbft contain one tx, while we use a block for negotiate consensus.
 - do not use request type
 - use pre_prepare type in messages.proto to hold the candidate block
 
