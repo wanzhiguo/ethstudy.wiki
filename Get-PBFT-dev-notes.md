@@ -1,13 +1,20 @@
 ## 26/09
+#### 9. Message format revision:
+1) Request in fabric_pbft contain a tx, while we use a block for negotiate consensus.
+- do not use request type
+- use pre_prepare type in messages.proto to hold the candidate block
+
 ### 8. Some unknown things:
 1) watermarks, checkpoints (both clique and pbft have it)
 2) Cert and CertStore do not contain any certs.
 3) timer mechanisms---broadcast timer, viewchange timer, softstartTimer, startTimer etc.
 
 ### 7. in pbft-core.go add ProtocolManager, but vscode cannot find its definition. Method to resolve it:
+
 ```~/go/bin/godef -debug -f pbft-core.go eth.ProtocolManager```
 
-find which package is not installed, then install it using goget:
+find which package is not installed, then install it using gage:
+
 ```go get gopkg.in/fatih/set.v0```
 
 ## 22/09
