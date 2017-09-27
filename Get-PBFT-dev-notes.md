@@ -6,6 +6,9 @@
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
 ## 27/09
+### 11. 消息类别定义Message_CONSENSUS定义在photos目录下的fabric.pb.go文件中，由proton编译而成，
+其源文件为fabric.proto
+
 ### 10. golang protobuffer reference
 A practical guide to protocol buffers (Protobuf) in Go (Golang)
 
