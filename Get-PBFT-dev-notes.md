@@ -5,6 +5,12 @@
 4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
+##27/09
+### 10. golang protobuffer reference
+http://www.minaandrawos.com/2014/05/27/practical-guide-protocol-buffers-protobuf-go-golang/#SourceCode
+In fabric PBFT, messages are defined using protocolbuffer, check this reference, and also the following one:
+https://stackoverflow.com/questions/40025602/how-to-use-predifined-protobuf-type-i-e-google-protobuf-timestamp-proto-wit
+
 
 ## 26/09
 #### 9. Message format revision:
