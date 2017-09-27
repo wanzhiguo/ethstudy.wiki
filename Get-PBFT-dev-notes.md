@@ -7,8 +7,12 @@
 
 ## 27/09
 ### 10. golang protobuffer reference
+A practical guide to protocol buffers (Protobuf) in Go (Golang)
+
 http://www.minaandrawos.com/2014/05/27/practical-guide-protocol-buffers-protobuf-go-golang/#SourceCode
+
 In fabric PBFT, messages are defined using protocolbuffer, check this reference, and also the following one:
+
 https://stackoverflow.com/questions/40025602/how-to-use-predifined-protobuf-type-i-e-google-protobuf-timestamp-proto-wit
 
 
