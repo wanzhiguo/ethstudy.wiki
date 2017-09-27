@@ -31,3 +31,6 @@ func getValidatorID(handle *pb.PeerID) (id uint64, err error) {
 + PBFT中，每一个request中包涵一个tx，使用txToRequest将tx封装成Request；
 + RequestBatch包涵多个Requests, obcBatch中的BatchStore也是多个Request组成；
 + Request发送到primary node，由primary node发起PBFT共识过程。
+
+### ProtocolBuffer
++ PBFT 中使用ProtocolBuffer对发送的消息进行定义，定义在message.proto文件，然后使用proton进行编译，得到message.pb.go文件。
