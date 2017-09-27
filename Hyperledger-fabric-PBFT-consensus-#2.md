@@ -25,3 +25,9 @@ func getValidatorID(handle *pb.PeerID) (id uint64, err error) {
 }
 ```
 其中注明了“For MVP, set the VP's peer.id to vpX, where X is a unique integer between 0 and N-1”。
+
+
+### PBFT Request and Message
++ PBFT中，每一个request中包涵一个tx，使用txToRequest将tx封装成Request；
++ RequestBatch包涵多个Requests, obcBatch中的BatchStore也是多个Request组成；
++ Request发送到primary node，由primary node发起PBFT共识过程。
