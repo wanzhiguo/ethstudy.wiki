@@ -31,8 +31,8 @@ Worker向eventMux订阅ChainHead,ChainSide, TxPre等event
 - P2p/server.go
 func (srv *Server) run()
 * newPeer when addpeer channel has a new peer
-```func newPeer(conn *conn, protocols []Protocol) *Peer
-protomap := matchProtocols(protocols, conn.caps, conn)```
+```func newPeer(conn *conn, protocols []Protocol) *Peer```
+```protomap := matchProtocols(protocols, conn.caps, conn)```
 * matchProtocols creates protoRW
 * Connection is sent to addpeer by checkpoint
 ```func (srv *Server) checkpoint(c *conn, stage chan<- *conn) error ```
