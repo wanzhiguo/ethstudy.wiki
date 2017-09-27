@@ -8,6 +8,8 @@ step 2 编辑文件如.bash_profile，输入如下内容：
     export rsync_proxy=$http_proxy
     export no_proxy="localhost,127.0.0.1,.dade.com"
 
+（windows下使用set http_proxy=127.0.0.1:60836）
+
 然后执行source .bash_profile即可生效。
 
 -- 以上内容请根据自己的实际情况做调整。目前lantern的代理端口是60000
