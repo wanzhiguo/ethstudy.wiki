@@ -26,3 +26,29 @@ Worker向eventMux订阅ChainHead,ChainSide, TxPre等event
 - PM中有一个newPeerCh，当新的peer发现的时候，从newPeerCh中获取peer的信息，建立一个新的peer(包涵与该peer的网络连接，可进行通信)，存放在peers对象中
 - PM通过handle(peer)处理与peer的通信
 - 如果需要PM对peers进行广播，可通过for循环对所有peer发送消息。
+
+### Ethereal节点启动过程
+- P2p/server.go
+func (srv *Server) run()
+* newPeer when addpeer channel has a new peer
+```func newPeer(conn *conn, protocols []Protocol) *Peer
+protomap := matchProtocols(protocols, conn.caps, conn)```
+* matchProtocols creates protoRW
+* Connection is sent to addpeer by checkpoint
+```func (srv *Server) checkpoint(c *conn, stage chan<- *conn) error ```
+* runPeer()-- peer.run()-- peer.startProtocols()
+* Connection as rw to start protocols
+* Var peers contains all connected peers; peers() and peercount() return related information.
+- P2p/peer.go:
+```
+func (p *Peer) startProtocols(writeStart <-chan struct{}, writeErr chan<- error) 
+Call Run:  proto.Run(p, proto)
+Proto  running  protoRW  Protocol
+ProtoRW contains and implements MsgReadWrite: from wstart, werror, w as MsgReadWriter
+```
+- ProtocolManager: eth/handler.go
+```
+Run: func(p *p2p.Peer, rw p2p.MsgReadWriter) error
+```
+If a new peer is connected  pm.handle(peer)  pm.handleMsg(peer)
+handleMsg(peer): read msg from peer.rw and process it.
