@@ -5,6 +5,33 @@
 4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
+## 28/09
+### 12. protobuf install:
+
+https://tleyden.github.io/blog/2014/12/02/getting-started-with-go-and-protocol-buffers/
+
+Ubuntu 14.04
+
+If you want to use an older version (v2.5), simply do:
+
+
+```$ apt-get install protobuf-compiler```
+
+Otherwise if you want the latest version (v2.6):
+
+```
+$ apt-get install build-essential
+$ wget https://protobuf.googlecode.com/svn/rc/protobuf-2.6.0.tar.gz
+$ tar xvfz protobuf-2.6.0.tar.gz
+$ cd protobuf-2.6.0
+$ ./configure && make install
+```
+
+OSX
+
+```$ brew install protobuf
+```
+
 ## 27/09
 ### 11. 消息类别定义Message_CONSENSUS定义在photos目录下的fabric.pb.go文件中，由proton编译而成，
 其源文件为fabric.proto
