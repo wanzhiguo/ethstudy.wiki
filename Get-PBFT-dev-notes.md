@@ -29,7 +29,8 @@ $ ./configure && make install
 
 OSX
 
-```$ brew install protobuf
+```
+$ brew install protobuf
 ```
 
 ## 27/09
