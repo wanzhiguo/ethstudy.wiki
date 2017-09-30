@@ -1,9 +1,9 @@
 ## Plan outline
-+ 1. 使用fabric中的pbft实现代码和ethereal的clique共识算法，共同实现ethereum pbft共识机制；
++ 使用fabric中的pbft实现代码和ethereal的clique共识算法，共同实现ethereum pbft共识机制；
 fabric pbft提供了基本的pbft-core算法，clique提供了签名、验证方法，并设计了带签名的block。
-+ 2. 消息传递采用protobuf，沿用fabric中的message.proto，并进行修改；消息传输过程才用ethereum中的ProtocolManager完成，因此engine中需要有一个成员protocolManager对象pm；
-+ 3. 新的共识engine名为PBFT，其实现Engine的所有接口函数: Finalize, verifyHeader, Seal. 共识的开始从PBFT.Seal函数开始；
-+ 4. 共识的对象为block，与fabric PBFT不同的地方在于fabric对一批tx进行共识，而我们的目标是对候选的block进行共识。
++ 消息传递采用protobuf，沿用fabric中的message.proto，并进行修改；消息传输过程才用ethereum中的ProtocolManager完成，因此engine中需要有一个成员protocolManager对象pm；
++ 新的共识engine名为PBFT，其实现Engine的所有接口函数: Finalize, verifyHeader, Seal. 共识的开始从PBFT.Seal函数开始；
++ 共识的对象为block，与fabric PBFT不同的地方在于fabric对一批tx进行共识，而我们的目标是对候选的block进行共识。
 
 
 ## 具体的实现：
