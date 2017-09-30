@@ -5,6 +5,10 @@
 4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
+## 30/09
+### 13. pset: prepared or not for a node; qset: prepared or not for a node
+
+
 ## 28/09
 ### 12. protobuf install:
 
