@@ -7,10 +7,10 @@ fabric pbft提供了基本的pbft-core算法，clique提供了签名、验证方
 
 
 ## 具体的实现：
-+ 1. pbft.go: fabric的pbft.go和ethereum中的clique.go两个文件合并成pbft.go
+1. pbft.go: fabric的pbft.go和ethereum中的clique.go两个文件合并成pbft.go
 Main modifications;
-  ++ 1) add a protocolManager to the consensus engine.
-  ++ 2) remove all execution-related parts from pbft.go. because our design
+>>  1. add a protocolManager to the consensus engine.
+>>  2. remove all execution-related parts from pbft.go. because our design
          does not require any execution of transactions. Executions are already done
          before consensus with engine.Finalize()
 
