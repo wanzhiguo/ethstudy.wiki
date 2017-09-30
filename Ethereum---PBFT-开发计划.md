@@ -9,17 +9,14 @@ fabric pbft提供了基本的pbft-core算法，clique提供了签名、验证方
 ## 具体的实现：
 1. pbft.go: fabric的pbft.go和ethereum中的clique.go两个文件合并成pbft.go
 Main modifications;
->>  1. add a protocolManager to the consensus engine.
->>  2. remove all execution-related parts from pbft.go. because our design
-         does not require any execution of transactions. Executions are already done
-         before consensus with engine.Finalize()
+>  1. add a protocolManager (pm) to the PBFT consensus engine.
+>  2. remove all execution-related parts from pbft.go. because our design does not require any execution of transactions. Executions are already done before consensus with engine.Finalize()
 
-+ 2. 修改了message.proto文件，包涵了心的PrePrepare消息，其中含有一个block成员，
+2. 修改了message.proto文件，包涵了心的PrePrepare消息，其中含有一个block成员：
+> 1. 增加了Block，Header， Transaction等消息类型的定义，为了PrePrepare准备；
+> 2. 使用protoc进行编译，的到了message.pb.go
 
-protobuf style message for PBFT algorithm.
-    - PrePrepare message definition changed
+3. Reserve snapshot of clique, may be useful in PBFT consensus algorithm.
 
-+ 3. Reserve snapshot of clique, may be useful in PBFT consensus algorithm.
-
-+ 4. PBFT algorithm entry point: PBFT.Seal, which calls sendPrePrepare of pbft-core.
-    - Bridging Seal() and PBFT algorithm.
+4. PBFT algorithm entry point: PBFT.Seal, which calls sendPrePrepare of pfft-core, 
+Bridging Seal() and PBFT algorithm.
