@@ -9,6 +9,12 @@
 ### 14. util.go of fabric contains a hash function, which is used for hashing Request and RequestBatch.
 it uses hash function sha3 from core/util/utils.go (ComputeCryptoHash).
 
+### 15. RequestBatch --> Candidate Block. reqBatchStore --> blockStore
+
+msgCert? certStore
+
+### 16. ChainConfig() ---> add one more parameter as one more engine is added.
+
 ## 30/09
 ### 13. pset: prepared or not for a node; qset: prepared or not for a node
 
