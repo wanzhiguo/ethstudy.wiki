@@ -5,6 +5,10 @@
 4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
+## 01/10
+### 14. util.go of fabric contains a hash function, which is used for hashing Request and RequestBatch.
+it uses hash function sha3 from core/util/utils.go (ComputeCryptoHash).
+
 ## 30/09
 ### 13. pset: prepared or not for a node; qset: prepared or not for a node
 
