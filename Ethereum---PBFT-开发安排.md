@@ -22,8 +22,7 @@ Main modifications;
 > 5. TODO: config机制(viper还是TOML？)； timer机制还需弄清楚。
 
 2. 修改了message.proto文件，包含了新的PrePrepare消息，其中含有一个block成员：
-> 1. 使用protoc进行编译，得到了message.pb.go，然后进行修改
-> 2. 新的消息类型定义文件为pbft_messages.go, 存放在core/types中；block等类型不用重新定义（因不需使用protobuf进行消息编码，才用RLP）
+> 1. 使用protoc进行编译，得到了message.pb.go，然后修改成pbft_messages.go文件，新的消息类型定义文件为pbft_messages.go, 存放在core/types中；(不使用protobuf进行消息编码，采用RLP）
 > ~1. 增加了Block，Header， Transaction等消息类型的定义，为了PrePrepare准备；~
 
 3. cmd/geth/main.go: 增加了PBFTIdFlag，用于在命令行(geth --pbftid n)指定节点的ID，因为PBFT算法对每一个节点进行了编号，从0到N－1。
