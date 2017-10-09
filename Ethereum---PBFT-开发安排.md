@@ -1,7 +1,7 @@
 ## Plan outline
 1. 使用fabric中的pbft实现代码和ethereal的clique共识算法，共同实现ethereum pbft共识机制；
 fabric pbft提供了基本的pbft-core算法，clique提供了签名、验证方法，并设计了带签名的block。
-2. 消息传递机制才用channel，在pbft包中增加commChan用于传递消息给ProtocolManager，由ProtocolManager进行广播。
+2. 消息传递机制采用channel，在pbft包中增加commChan用于传递消息给ProtocolManager，由ProtocolManager进行广播。
 
 ~2. 消息传递采用protobuf，沿用fabric中的message.proto，并进行修改；消息传输过程才用ethereum中的ProtocolManager完成，因此engine中需要有一个成员protocolManager对象pm；~
 
