@@ -8,11 +8,11 @@
 ## 11/10
 ### 18. innerBroadcast is changed to sending messages to commChan:
 ```
-		instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Commit{Commit: commit}}
+instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Commit{Commit: commit}}
 ```
 replace the following code
 ```
-		instance.innerBroadcast(&Message{&Message_Commit{commit}})
+instance.innerBroadcast(&Message{&Message_Commit{commit}})
 ```
 
 ## 07/10
