@@ -14,8 +14,8 @@ fabric pbft提供了基本的pbft-core算法，clique提供了签名、验证方
 + 11/10: 同时沿用fabric和ethereum的配置方式，前者使用Viper，后者使用XXXConfig（CliqueConfig或者PBFTConfig），前者从config.yaml文件中读取配置信息，后者从源文件中进行配置
 
 + 11/10: Fabric中的Timer机制：util/events/events.go
-> Timer通过一个Manager进行管理，它们都由TimerFactory产生
-> Timer超时后产生超时事件，该事件将发送给Manager；Manager设置了事件接收者（SetReceiver），将超时事件发送给对应的Receiver，调用该Receiver的ProcessEvent函数；共识机制Engine即为Receiver，需要实现ProcessEvent函数（以实现Receiver接口）。
+> + Timer通过一个Manager进行管理，它们都由TimerFactory产生
+> + Timer超时后产生超时事件，该事件将发送给Manager；Manager设置了事件接收者（SetReceiver），将超时事件发送给对应的Receiver，调用该Receiver的ProcessEvent函数；共识机制Engine即为Receiver，需要实现ProcessEvent函数（以实现Receiver接口）。
 
 
 ## 具体的实现：
