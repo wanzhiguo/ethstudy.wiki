@@ -5,6 +5,12 @@
 4. util/events.go are copied from fabric/util
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
+## 11/10
+### 18. innerBroadcast is changed to sending messages to commChan:
+```		instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Commit{Commit: commit}}
+		///return instance.innerBroadcast(&Message{&Message_Commit{commit}})
+```
+
 ## 07/10
 ### 17. two channels are used for communication:
 + commChan: PBFT algorithm --> ProtocolManager. PrePrepare, Prepare, Commit messages
