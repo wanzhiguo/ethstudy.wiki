@@ -6,7 +6,7 @@
 5. some parts related to batch in pbft-core.go and pbft.go have been commented.
 
 ## 11/10
-### 18. innerBroadcast is changed to sending messages to commChan:
+### 19. innerBroadcast is changed to sending messages to commChan:
 ```
 instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Commit{Commit: commit}}
 ```
