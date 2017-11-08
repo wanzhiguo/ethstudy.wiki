@@ -15,10 +15,15 @@
 
 ## brew install tips:
 ### Install an older version of a package
+
 https://www.client9.com/using-macos-homebrew-to-install-a-specific-version/
+
 git -C "$(brew --repo homebrew/core)" fetch --unshallow
+
 git -C "$(brew --repo homebrew/core)" log master -- Formula/phantomjs.rb
+
 BREWURL=https://raw.githubusercontent.com/Homebrew/homebrew-core
+
 brew install ${BREWURL}/HASH/Formula/NAME.rb
 
 Note: replace NAME and HASH with appropriate values.
