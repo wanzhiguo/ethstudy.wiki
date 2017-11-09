@@ -27,3 +27,6 @@ BREWURL=https://raw.githubusercontent.com/Homebrew/homebrew-core
 brew install ${BREWURL}/HASH/Formula/NAME.rb
 
 Note: replace NAME and HASH with appropriate values.
+
+
+## interfaces.go error: use go1.8 or higher
