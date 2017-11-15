@@ -30,3 +30,6 @@ rsync_proxy=http://127.0.0.1:60836
 step4: 现在可以欢快的进行go get 了
 
 原文转自https://dade.io/archives/116/
+
+
+### run with no UI: -headless
