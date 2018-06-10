@@ -43,6 +43,8 @@ We must first run the configuration script:
 
 - ```sudo make install```
 
+- Or you can install via pip: ```pip install charm-crypto==0.43```, without download source code of charm-crypto.
+
 ## And finally we must rebuild the search path for libraries
 - ```sudo ldconfig```
 
