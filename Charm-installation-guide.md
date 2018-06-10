@@ -24,6 +24,12 @@ We must first run the configuration script:
 - ```sudo ./configure.sh```
 
 ## Install PBC from source
+- Download source from PBC website: ```wget https://crypto.stanford.edu/pbc/files/pbc-0.5.14.tar.gz```
+
+- ```tar xzvf pbc-0.5.14.tar.gz```
+
+- ```sudo apt install flex bison```
+
 - ```./configure LDFLAGS="-lgmp"```
 
 - ```make```
